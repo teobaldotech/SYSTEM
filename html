@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dispositivo Tech</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+    };
+  </script>
+  <style>
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .animate-spin-fast {
+      animation: spin 0.6s linear infinite;
+    }
+    /* Ocultar barra de rolagem horizontal nos filtros mantendo funcionalidade */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- TELA INICIAL (SPLASH / CAPA COM BOTÕES CLICÁVEIS) -->
+  <div id="splash-screen" class="min-h-screen flex flex-col justify-between">
+    <header class="w-full max-w-5xl mx-auto px-6 py-5 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="p-2 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-500 dark:text-cyan-400">
+          <i data-lucide="terminal" class="w-5 h-5"></i>
+        </div>
+        <span class="font-bold tracking-tight text-lg">Dispositivo Tech</span>
+      </div>
+      <button
+        type="button"
+        onclick="toggleTheme()"
+        aria-label="Alternar tema"
+        class="p-2.5 rounded-xl border transition-all bg-white border-slate-200 text-slate-700 hover:bg-slate-50 dark:bg-slate-900 dark:border-slate-800 dark:text-amber-400 dark:hover:bg-slate-800 cursor-pointer active:scale-95"
+      >
+        <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+        <i data-lucide="moon" class="w-5 h-5 block dark:hidden"></i>
+      </button>
+    </header>
+
+    <main class="flex-1 flex items-center justify-center px-6 py-8">
+      <div class="w-full max-w-2xl rounded-3xl border p-8 sm:p-12 text-center transition-all bg-white border-slate-200 shadow-xl dark:bg-gradient-to-b dark:from-slate-900 dark:to-slate-900/60 dark:border-slate-800 dark:shadow-2xl dark:shadow-cyan-950/20">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide uppercase bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 mb-6">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          Diagnóstico Local via Web APIs
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight mb-4">
+          Informações do Dispositivo
+        </h1>
+
+        <p class="text-base sm:text-lg max-w-xl mx-auto mb-8 leading-relaxed text-slate-500 dark:text-slate-400">
+          Selecione uma categoria abaixo para ir direto ao módulo desejado ou inicie o painel completo de telemetria em tempo real.
+        </p>
+
+        <!-- Botões Clicáveis de Acesso Direto por Módulo -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-9 text-left">
+          <button
+            type="button"
+            onclick="openDashboardCategory('sistema')"
+            class="group p-4 rounded-2xl border text-left transition-all cursor-pointer bg-slate-50 border-slate-200/80 hover:border-cyan-400 hover:bg-cyan-500/5 active:scale-[0.98] dark:bg-slate-950/60 dark:border-slate-800/80 dark:hover:border-cyan-500/60 dark:hover:bg-slate-900"
+          >
+            <div class="flex items-center justify-between mb-2">
+              <i data-lucide="layers" class="w-5 h-5 text-cyan-500 dark:text-cyan-400 group-hover:scale-110 transition-transform"></i>
+              <i data-lucide="arrow-up-right" class="w-4 h-4 text-slate-400 group-hover:text-cyan-400 transition-colors"></i>
+            </div>
+            <div class="text-sm font-bold">Sistema & Browser</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400">SO, Plataforma e UA</div>
+          </button>
+
+          <button
+            type="button"
+            onclick="openDashboardCategory('hardware')"
+            class="group p-4 rounded-2xl border text-left transition-all cursor-pointer bg-slate-50 border-slate-200/80 hover:border-indigo-400 hover:bg-indigo-500/5 active:scale-[0.98] dark:bg-slate-950/60 dark:border-slate-800/80 dark:hover:border-indigo-500/60 dark:hover:bg-slate-900"
+          >
+            <div class="flex items-center justify-between mb-2">
+              <i data-lucide="cpu" class="w-5 h-5 text-indigo-500 dark:text-indigo-400 group-hover:scale-110 transition-transform"></i>
+              <i data-lucide="arrow-up-right" class="w-4 h-4 text-slate-400 group-hover:text-indigo-400 transition-colors"></i>
+            </div>
+            <div class="text-sm font-bold">Hardware & GPU</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400">CPU, RAM e WebGL</div>
+          </button>
+
+          <button
+            type="button"
+            onclick="openDashboardCategory('display')"
+            class="group p-4 rounded-2xl border text-left transition-all cursor-pointer bg-slate-50 border-slate-200/80 hover:border-sky-400 hover:bg-sky-500/5 active:scale-[0.98] dark:bg-slate-950/60 dark:border-slate-800/80 dark:hover:border-sky-500/60 dark:hover:bg-slate-900"
+          >
+            <div class="flex items-center justify-between mb-2">
+              <i data-lucide="monitor" class="w-5 h-5 text-sky-500 dark:text-sky-400 group-hover:scale-110 transition-transform"></i>
+              <i data-lucide="arrow-up-right" class="w-4 h-4 text-slate-400 group-hover:text-sky-400 transition-colors"></i>
+            </div>
+            <div class="text-sm font-bold">Tela & Touch</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400">Resolução e DPR</div>
+          </button>
+
+          <button
+            type="button"
+            onclick="openDashboardCategory('energia-rede')"
+            class="group p-4 rounded-2xl border text-left transition-all cursor-pointer bg-slate-50 border-slate-200/80 hover:border-emerald-400 hover:bg-emerald-500/5 active:scale-[0.98] dark:bg-slate-950/60 dark:border-slate-800/80 dark:hover:border-emerald-500/60 dark:hover:bg-slate-900"
+          >
+            <div class="flex items-center justify-between mb-2">
+              <i data-lucide="battery-charging" class="w-5 h-5 text-emerald-500 dark:text-emerald-400 group-hover:scale-110 transition-transform"></i>
+              <i data-lucide="arrow-up-right" class="w-4 h-4 text-slate-400 group-hover:text-emerald-400 transition-colors"></i>
+            </div>
+            <div class="text-sm font-bold">Energia & Rede</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400">Bateria, Banda e RTT</div>
+          </button>
+
+          <button
+            type="button"
+            onclick="openDashboardCategory('armazenamento')"
+            class="group p-4 rounded-2xl border text-left transition-all cursor-pointer bg-slate-50 border-slate-200/80 hover:border-amber-400 hover:bg-amber-500/5 active:scale-[0.98] dark:bg-slate-950/60 dark:border-slate-800/80 dark:hover:border-amber-500/60 dark:hover:bg-slate-900"
+          >
+            <div class="flex items-center justify-between mb-2">
+              <i data-lucide="hard-drive" class="w-5 h-5 text-amber-500 dark:text-amber-400 group-hover:scale-110 transition-transform"></i>
+              <i data-lucide="arrow-up-right" class="w-4 h-4 text-slate-400 group-hover:text-amber-400 transition-colors"></i>
+            </div>
+            <div class="text-sm font-bold">Armazenamento</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400">Quota API e Uso</div>
+          </button>
+
+          <button
+            type="button"
+            onclick="openDashboardCategory('regiao')"
+            class="group p-4 rounded-2xl border text-left transition-all cursor-pointer bg-slate-50 border-slate-200/80 hover:border-purple-400 hover:bg-purple-500/5 active:scale-[0.98] dark:bg-slate-950/60 dark:border-slate-800/80 dark:hover:border-purple-500/60 dark:hover:bg-slate-900"
+          >
+            <div class="flex items-center justify-between mb-2">
+              <i data-lucide="globe" class="w-5 h-5 text-purple-500 dark:text-purple-400 group-hover:scale-110 transition-transform"></i>
+              <i data-lucide="arrow-up-right" class="w-4 h-4 text-slate-400 group-hover:text-purple-400 transition-colors"></i>
+            </div>
+            <div class="text-sm font-bold">Região & Privacidade</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400">Idioma, Fuso e DNT</div>
+          </button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button
+            type="button"
+            onclick="openDashboardCategory('all')"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-2xl font-bold text-slate-950 bg-cyan-400 hover:bg-cyan-300 active:scale-[0.98] transition-all shadow-lg shadow-cyan-500/25 cursor-pointer"
+          >
+            <i data-lucide="play" class="w-5 h-5 fill-current"></i>
+            Ver Diagnóstico Completo
+          </button>
+
+          <button
+            type="button"
+            onclick="handleExportTxt()"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl font-semibold border transition-all cursor-pointer bg-slate-100 border-slate-200 text-slate-800 hover:bg-slate-200/70 active:scale-[0.98] dark:bg-slate-800/80 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            <i data-lucide="download" class="w-5 h-5 text-cyan-500 dark:text-cyan-400"></i>
+            Baixar .TXT Direto
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="text-center py-5 text-xs text-slate-500 dark:text-slate-400">
+      Execução 100% client-side • Telemetria nativa do navegador
+    </footer>
+  </div>
+
+  <!-- PAINEL PRINCIPAL (DASHBOARD) -->
+  <div id="dashboard-screen" class="hidden min-h-screen">
+    <!-- Barra Superior -->
+    <header class="sticky top-0 z-20 backdrop-blur-md border-b bg-white/85 border-slate-200 dark:bg-slate-950/85 dark:border-slate-800">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button
+            type="button"
+            onclick="showSplash()"
+            class="inline-flex items-center gap-2 px-3 py-2.5 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-600 dark:text-cyan-400 hover:bg-cyan-500/25 transition-colors cursor-pointer active:scale-95"
+          >
+            <i data-lucide="home" class="w-4 h-4"></i>
+            <span class="text-xs font-bold hidden sm:inline">Início</span>
+          </button>
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight leading-tight">
+              Informações do Dispositivo
+            </h1>
+            <p id="header-subtitle" class="text-xs text-slate-500 dark:text-slate-400">
+              Atualizado às --:--:-- • Detectando...
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-2.5">
+          <button
+            type="button"
+            onclick="collectSystemInfo(true)"
+            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium border transition-all cursor-pointer active:scale-95 bg-white border-slate-200 hover:bg-slate-50 text-slate-700 dark:bg-slate-900 dark:border-slate-800 dark:hover:bg-slate-800 dark:text-slate-200"
+          >
+            <i id="refresh-icon" data-lucide="refresh-cw" class="w-4 h-4 text-cyan-500 dark:text-cyan-400"></i>
+            <span class="hidden sm:inline">Atualizar</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="handleCopyReport()"
+            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium border transition-all cursor-pointer active:scale-95 bg-white border-slate-200 hover:bg-slate-50 text-slate-700 dark:bg-slate-900 dark:border-slate-800 dark:hover:bg-slate-800 dark:text-slate-200"
+          >
+            <i id="copy-icon" data-lucide="copy" class="w-4 h-4 text-cyan-500 dark:text-cyan-400"></i>
+            <i id="check-icon" data-lucide="check" class="w-4 h-4 text-emerald-400 hidden"></i>
+            <span id="copy-label" class="hidden sm:inline">Copiar</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="handleExportTxt()"
+            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition-all shadow-sm cursor-pointer active:scale-95"
+          >
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Exportar .TXT</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="toggleTheme()"
+            aria-label="Alternar modo claro/escuro"
+            class="p-2 rounded-xl border transition-all cursor-pointer active:scale-95 bg-white border-slate-200 text-slate-700 hover:bg-slate-50 dark:bg-slate-900 dark:border-slate-800 dark:text-amber-400 dark:hover:bg-slate-800"
+          >
+            <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+            <i data-lucide="moon" class="w-5 h-5 block dark:hidden"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de Botões de Navegação / Filtro por Categoria -->
+      <nav aria-label="Filtro de categorias" class="max-w-6xl mx-auto px-4 sm:px-6 pb-3 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <button type="button" data-filter="all" onclick="filterCategory('all')" class="filter-btn shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer bg-cyan-500 text-slate-950 shadow-sm">
+          <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+          Todos
+        </button>
+        <button type="button" data-filter="sistema" onclick="filterCategory('sistema')" class="filter-btn shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer bg-white border-slate-200 text-slate-600 hover:bg-slate-50 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800">
+          <i data-lucide="layers" class="w-3.5 h-3.5 text-cyan-400"></i>
+          Sistema
+        </button>
+        <button type="button" data-filter="hardware" onclick="filterCategory('hardware')" class="filter-btn shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer bg-white border-slate-200 text-slate-600 hover:bg-slate-50 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800">
+          <i data-lucide="cpu" class="w-3.5 h-3.5 text-indigo-400"></i>
+          Hardware & GPU
+        </button>
+        <button type="button" data-filter="display" onclick="filterCategory('display')" class="filter-btn shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer bg-white border-slate-200 text-slate-600 hover:bg-slate-50 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800">
+          <i data-lucide="monitor" class="w-3.5 h-3.5 text-sky-400"></i>
+          Tela & Touch
+        </button>
+        <button type="button" data-filter="energia-rede" onclick="filterCategory('energia-rede')" class="filter-btn shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer bg-white border-slate-200 text-slate-600 hover:bg-slate-50 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800">
+          <i data-lucide="wifi" class="w-3.5 h-3.5 text-emerald-400"></i>
+          Energia & Rede
+        </button>
+        <button type="button" data-filter="armazenamento" onclick="filterCategory('armazenamento')" class="filter-btn shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer bg-white border-slate-200 text-slate-600 hover:bg-slate-50 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800">
+          <i data-lucide="hard-drive" class="w-3.5 h-3.5 text-amber-400"></i>
+          Armazenamento
+        </button>
+        <button type="button" data-filter="regiao" onclick="filterCategory('regiao')" class="filter-btn shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer bg-white border-slate-200 text-slate-600 hover:bg-slate-50 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800">
+          <i data-lucide="globe" class="w-3.5 h-3.5 text-purple-400"></i>
+          Região & Privacidade
+        </button>
+      </nav>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+      <!-- Faixa de Resumo Rápido (Cards Clicáveis) -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <button
+          type="button"
+          onclick="filterCategory('sistema')"
+          class="text-left p-4 rounded-2xl border transition-all cursor-pointer hover:border-cyan-400 active:scale-[0.99] bg-white border-slate-200 shadow-sm dark:bg-slate-900/90 dark:border-slate-800 dark:hover:border-cyan-500/60 dark:shadow-lg dark:shadow-slate-950/50"
+        >
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Sistema</span>
+            <i data-lucide="smartphone" class="w-4 h-4 text-cyan-500 dark:text-cyan-400"></i>
+          </div>
+          <div id="kpi-os" class="text-base sm:text-lg font-bold truncate">Detectando...</div>
+          <div id="kpi-browser" class="text-xs truncate mt-0.5 text-slate-500 dark:text-slate-400">Detectando...</div>
+        </button>
+
+        <button
+          type="button"
+          onclick="filterCategory('hardware')"
+          class="text-left p-4 rounded-2xl border transition-all cursor-pointer hover:border-indigo-400 active:scale-[0.99] bg-white border-slate-200 shadow-sm dark:bg-slate-900/90 dark:border-slate-800 dark:hover:border-indigo-500/60 dark:shadow-lg dark:shadow-slate-950/50"
+        >
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Processamento</span>
+            <i data-lucide="cpu" class="w-4 h-4 text-indigo-500 dark:text-indigo-400"></i>
+          </div>
+          <div id="kpi-cores" class="text-base sm:text-lg font-bold truncate">N/D</div>
+          <div id="kpi-memory" class="text-xs truncate mt-0.5 text-slate-500 dark:text-slate-400">N/D</div>
+        </button>
+
+        <button
+          type="button"
+          onclick="filterCategory('energia-rede')"
+          class="text-left p-4 rounded-2xl border transition-all cursor-pointer hover:border-amber-400 active:scale-[0.99] bg-white border-slate-200 shadow-sm dark:bg-slate-900/90 dark:border-slate-800 dark:hover:border-amber-500/60 dark:shadow-lg dark:shadow-slate-950/50"
+        >
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Bateria</span>
+            <i id="kpi-bat-icon-charging" data-lucide="battery-charging" class="w-4 h-4 text-emerald-400 hidden"></i>
+            <i id="kpi-bat-icon-normal" data-lucide="battery" class="w-4 h-4 text-amber-400"></i>
+          </div>
+          <div id="kpi-battery-level" class="text-base sm:text-lg font-bold truncate">N/D</div>
+          <div id="kpi-battery-status" class="text-xs truncate mt-0.5 text-slate-500 dark:text-slate-400">Aguardando...</div>
+        </button>
+
+        <button
+          type="button"
+          onclick="filterCategory('energia-rede')"
+          class="text-left p-4 rounded-2xl border transition-all cursor-pointer hover:border-emerald-400 active:scale-[0.99] bg-white border-slate-200 shadow-sm dark:bg-slate-900/90 dark:border-slate-800 dark:hover:border-emerald-500/60 dark:shadow-lg dark:shadow-slate-950/50"
+        >
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Rede</span>
+            <i id="kpi-net-icon-on" data-lucide="wifi" class="w-4 h-4 text-emerald-400"></i>
+            <i id="kpi-net-icon-off" data-lucide="wifi-off" class="w-4 h-4 text-rose-400 hidden"></i>
+          </div>
+          <div class="text-base sm:text-lg font-bold flex items-center gap-2">
+            <span id="kpi-online">Online</span>
+            <span id="kpi-effective-badge" class="hidden text-xs px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 dark:text-emerald-400 font-semibold">4G</span>
+          </div>
+          <div id="kpi-net-sub" class="text-xs truncate mt-0.5 text-slate-500 dark:text-slate-400">Downlink: N/D • RTT: N/D</div>
+        </button>
+      </section>
+
+      <!-- Grid de Cards Detalhados -->
+      <section id="cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Card 1: Sistema e Navegador -->
+        <div data-category="sistema" class="detail-card rounded-2xl border p-6 bg-white border-slate-200 shadow-sm dark:bg-slate-900/90 dark:border-slate-800 dark:shadow-lg dark:shadow-slate-950/50">
+          <div class="flex items-center justify-between gap-2 mb-5">
+            <div class="flex items-center gap-2.5">
+              <div class="p-2 rounded-lg bg-cyan-500/10 text-cyan-500 dark:text-cyan-400">
+                <i data-lucide="layers" class="w-5 h-5"></i>
+              </div>
+              <h2 class="text-base font-bold">Sistema Operacional & Navegador</h2>
+            </div>
+            <button
+              type="button"
+              onclick="copySection('sistema', this)"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-all cursor-pointer bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100 dark:bg-slate-950 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800"
+            >
+              <i data-lucide="copy" class="w-3.5 h-3.5 text-cyan-400"></i>
+              <span>Copiar</span>
+            </button>
+          </div>
+
+          <div class="space-y-3 text-sm">
+            <div class="flex justify-between gap-4 pb-2.5 border-b border-slate-100 dark:border-slate-800/80">
+              <span class="text-slate-500 dark:text-slate-400">Sistema Operacional</span>
+              <span id="val-os" class="text-right font-medium">N/D</span>
+            </div>
+            <div class="flex justify-between gap-4 pb-2.5 border-b border-slate-100 dark:border-slate-800/80">
+              <span class="text-slate-500 dark:text-slate-400">Navegador</span>
+              <span id="val-browser" class="text-right font-medium">N/D</span>
+            </div>
+            <div class="flex justify-between gap-4 pb-2.5 border-b border-slate-100 dark:border-slate-800/80">
+              <span class="text-slate-500 dark:text-slate-400">Plataforma Base</span>
+              <span id="val-platform" class="text-right font-medium">N/D</span>
+            </div>
+            <div class="flex justify-between gap-4 pb-2.5 border-b border-slate-100 dark:border-slate-800/80">
+              <span class="text-slate-500 dark:text-slate-400">Fornecedor (Vendor)</span>
+              <span id="val-vendor" class="text-right font-medium">N/D</span>
+            </div>
+            <div class="pt-1">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs text-slate-500 dark:text-slate-400">User-Agent Completo</span>
+                <button
+                  type="button"
+                  onclick="copyTextValue(sysInfo.userAgent, this)"
+                  class="text-xs text-cyan-500 dark:text-cyan-400 hover:underline cursor-pointer"
+                >
+                  Copiar UA
+                </button>
+              </div>
+              <div id="val-ua" class="p-3 rounded-xl text-xs font-mono break-all leading-relaxed bg-slate-100 text-slate-700 dark:bg-slate-950 dark:text-slate-300 dark:border dark:border-slate-800">
+                N/D
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Hardware e GPU -->
+        <div data-category="hardware" class="detail-card rounded-2xl border p-6 bg-white border-slate-200 shadow-sm dark:bg-slate-900/90 dark:border-slate-800 dark:shadow-lg dark:shadow-slate-950/50">
+          <div class="flex items-center justify-between gap-2 mb-5">
+            <div class="flex items-center gap-2.5">
+              <div class="p-2 rounded-lg bg-indigo-500/10 text-indigo-500 dark:text-indigo-400">
+                <i data-lucide="cpu" class="w-5 h-5"></i>
+              </div>
+              <h2 class="text-base font-bold">Hardware & Aceleração Gráfica</h2>
+            </div>
+            <button
+              type="button"
+              onclick="copySection('hardware', this)"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-all cursor-pointer bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100 dark:bg-slate-950 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800"
+            >
+              <i data-lucide="copy" class="w-3.5 h-3.5 text-indigo-400"></i>
+              <span>Copiar</span>
+            </button>
+          </div>
+
+          <div class="space-y-3 text-sm">
+            <div class="flex justify-between gap-4 pb-2.5 border-b border-slate-100 dark:border-slate-800/80">
+              <span class="text-slate-500 dark:text-slate-400">Núcleos de CPU (Threads)</span>
+              <span id="val-cores" class="text-right font-medium">N/D</span>
+            </div>
+            <div class="flex justify-between gap-4 pb-2.5 border-b border-slate-100 dark:border-slate-800/80">
+              <span class="text-slate-500 dark:text-slate-400">Memória RAM Aproximada</span>
+              <span id="val-memory" class="text-right font-medium">N/D</span>
+            </div>
+            <div class="flex justify-between gap-4 pb-2.5 border-b border-slate-100 dark:border-slate-800/80">
+              <span class="text-slate-500 dark:text-slate-400">Fabricante GPU (WebGL)</span>
+              <span id="val-gpu-vendor" class="text-right font-medium">N/D</span>
+            </div>
+            <div class="pt-1">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs text-slate-500 dark:text-slate-400">Renderizador Gráfico (GPU)</span>
+                <button
+                  type="button"
+                  onclick="copyTextValue(sysInfo.gpuRenderer, this)"
+                  class="text-xs text-indigo-500 dark:text-indigo-400 hover:underline cursor-pointer"
+                >
+                  Copiar GPU
+                </button>
+              </div>
+              <div id="val-gpu-renderer" class="p-3 rounded-xl text-xs font-mono break-words leading-relaxed bg-slate-100 text-slate-800 dark:bg-slate-950 dark:text-indigo-300 dark:border dark:border-slate-800">
+                N/D
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: Tela e Sensores de Toque -->
+        <div data-category="display" class="detail-card rounded-2xl border p-6 bg-white border-slate-200 shadow-sm dark:bg-slate-900/90 dark:border-slate-800 dark:shadow-lg dark:shadow-slate-950/50">
+          <div class="flex items-center justify-between gap-2 mb-5">
+            <div class="flex items-center gap-2.5">
+              <div class="p-2 rounded-lg bg-sky-500/10 text-sky-500 dark:text-sky-400">
+                <i data-lucide="monitor" class="w-5 h-5"></i>
+              </div>
+              <h2 class="text-base font-bold">Tela, Densidade & Interação</h2>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                onclick="toggleFullscreen()"
+                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-all cursor-pointer bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100 dark:bg-slate-950 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800"
+              >
+                <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-sky-400"></i>
+                <span class="hidden sm:inline">Tela Cheia</span>
+              </button>
+              <button
+                type="button"
+                onclick="copySection('display', this)"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-all cursor-pointer bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100 dark:bg-slate-950 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800"
+              >
+                <i data-lucide="copy" class="w-3.5 h-3.5 text-sky-400"></i>
+                <span>Copiar</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-3 text-sm">
+            <div class="flex justify-between gap-4 pb-2.5 border-b border-slate-100 dark:border-slate-800/80">
+              <span class="text-slate-500 dark:text-slate-400">Resolução da Tela</span>
+              <span id="val-screen-res" class="text-right font-medium">N/D</span>
+            </div>
+            <div class="flex justify-between gap-4 pb-2.5 border-b border-slate-100 dark:border-slate-800/80">
+              <span class="text-slate-500 dark:text-slate-400">Área Útil Disponível</span>
+              <span id="val-avail-res" class="text-right font-medium">N/D</span>
+            </div>
+            <div class="flex justify-between gap-4 pb-2.5 border-b border-slate-100 dark:border-slate-800/80">
+              <span class="text-slate-500 dark:text-slate-400">Device Pixel Ratio (DPR)</span>
+              <span id="val-dpr" class="text-right font-medium">N/D</span>
+            </div>
+            <div class="flex justify-between gap-4 pb-2.5 border-b border-slate-100 dark:border-slate-800/80">
+              <span class="text-slate-500 dark:text-slate-400">Profundidade de Cor</span>
+              <span id="val-color-depth" class="text-right font-medium">N/D</span>
+            </div>
+            <div class="flex justify-between gap-4 pb-2.5 border-b border-slate-100 dark:border-slate-800/80">
+              <span class="text-slate-500 dark:text-slate-400">Orientação Atual</span>
+              <span id="val-orientation" class="text-right font-medium">N/D</span>
+            </div>
+            <div class="flex justify-between gap-4">
+              <span class="text-slate-500 dark:text-slate-400">Suporte Multi-Touch</span>
+              <span id="val-touch" class="text-right font-medium">N/D</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 4: Bateria e Conectividade -->
+        <div data-category="energia-rede" class="detail-card rounded-2xl border p-6 bg-white border-slate-200 shadow-sm dark:bg-slate-900/90 dark:border-slate-800 dark:shadow-lg dark:shadow-slate-950/50">
+          <div class="flex items-center justify-between gap-2 mb-5">
+            <div class="flex items-center gap-2.5">
+              <div class="p-2 rounded-lg bg-emerald-500/10 text-emerald-500 dark:text-emerald-400">
+                <i data-lucide="wifi" class="w-5 h-5"></i>
+              </div>
+              <h2 class="text-base font-bold">Energia & Conectividade</h2>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                onclick="testPingLatency(this)"
+                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-all cursor-pointer bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100 dark:bg-slate-950 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800"
+              >
+                <i data-lucide="gauge" class="w-3.5 h-3.5 text-emerald-400"></i>
+                <span>Testar Ping</span>
+              </button>
+              <button
+                type="button"
+                onclick="copySection('energia-rede', this)"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-all cursor-pointer bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100 dark:bg-slate-950 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800"
+              >
+                <i data-lucide="copy" class="w-3.5 h-3.5 text-emerald-400"></i>
+                <span>Copiar</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-3 text-sm">
+            <div class="flex justify-between gap-4 pb-2.5 border-b border-slate-100 dark:border-slate-800/80">
+              <span class="text-slate-500 dark:text-slate-400">Nível de Carga</span>
+              <span id="val-bat-level" class="text-right font-medium">N/D</span>
+            </div>
+            <div class="flex justify-between gap-4 pb-2.5 border-b border-slate-100 dark:border-slate-800/80">
+              <span class="text-slate-500 dark:text-slate-400">Estado da Alimentação</span>
+              <span id="val-bat-charging" class="text-right font-medium">N/D</span>
+            </div>
+            <div class="flex justify-between gap-4 pb-2.5 border-b border-slate-100 dark:border-slate-800/80">
+              <span class="text-slate-500 dark:text-slate-400">Tipo de Conexão</span>
+              <span id="val-conn-type" class="text-right font-medium">N/D</span>
+            </div>
+            <div class="flex justify-between gap-4 pb-2.5 border-b border-slate-100 dark:border-slate-800/80">
+              <span class="text-slate-500 dark:text-slate-400">Velocidade / Latência</span>
+              <span id="val-conn-speed" class="text-right font-medium">N/D</span>
+            </div>
+            <div class="flex justify-between gap-4">
+              <span class="text-slate-500 dark:text-slate-400">Economia de Dados</span>
+              <span id="val-save-data" class="text-right font-medium">N/D</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 5: Armazenamento Web -->
+        <div data-category="armazenamento" class="detail-card rounded-2xl border p-6 bg-white border-slate-200 shadow-sm dark:bg-slate-900/90 dark:border-slate-800 dark:shadow-lg dark:shadow-slate-950/50">
+          <div class="flex items-center justify-between gap-2 mb-5">
+            <div class="flex items-center gap-2.5">
+              <div class="p-2 rounded-lg bg-amber-500/10 text-amber-500 dark:text-amber-400">
+                <i data-lucide="hard-drive" class="w-5 h-5"></i>
+              </div>
+              <h2 class="text-base font-bold">Armazenamento Local (Quota API)</h2>
+            </div>
+            <button
+              type="button"
+              onclick="copySection('armazenamento', this)"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-all cursor-pointer bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100 dark:bg-slate-950 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800"
+            >
+              <i data-lucide="copy" class="w-3.5 h-3.5 text-amber-400"></i>
+              <span>Copiar</span>
+            </button>
+          </div>
+
+          <div class="space-y-4 text-sm">
+            <div class="flex justify-between gap-4 pb-2.5 border-b border-slate-100 dark:border-slate-800/80">
+              <span class="text-slate-500 dark:text-slate-400">Cota Estimada para Origem</span>
+              <span id="val-storage-quota" class="text-right font-medium">N/D</span>
+            </div>
+            <div class="flex justify-between gap-4 pb-2.5 border-b border-slate-100 dark:border-slate-800/80">
+              <span class="text-slate-500 dark:text-slate-400">Espaço Utilizado</span>
+              <span id="val-storage-usage" class="text-right font-medium">N/D</span>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-slate-500 dark:text-slate-400">Ocupação da Cota</span>
+                <span id="val-storage-percent" class="font-medium">0%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full overflow-hidden bg-slate-200 dark:bg-slate-800">
+                <div
+                  id="val-storage-bar"
+                  class="h-full bg-cyan-400 rounded-full transition-all duration-500"
+                  style="width: 2%"
+                ></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 6: Região e Privacidade -->
+        <div data-category="regiao" class="detail-card rounded-2xl border p-6 bg-white border-slate-200 shadow-sm dark:bg-slate-900/90 dark:border-slate-800 dark:shadow-lg dark:shadow-slate-950/50">
+          <div class="flex items-center justify-between gap-2 mb-5">
+            <div class="flex items-center gap-2.5">
+              <div class="p-2 rounded-lg bg-purple-500/10 text-purple-500 dark:text-purple-400">
+                <i data-lucide="globe" class="w-5 h-5"></i>
+              </div>
+              <h2 class="text-base font-bold">Localização, Idioma & Privacidade</h2>
+            </div>
+            <button
+              type="button"
+              onclick="copySection('regiao', this)"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-all cursor-pointer bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100 dark:bg-slate-950 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800"
+            >
+              <i data-lucide="copy" class="w-3.5 h-3.5 text-purple-400"></i>
+              <span>Copiar</span>
+            </button>
+          </div>
+
+          <div class="space-y-3 text-sm">
+            <div class="flex justify-between gap-4 pb-2.5 border-b border-slate-100 dark:border-slate-800/80">
+              <span class="text-slate-500 dark:text-slate-400">Idioma Principal</span>
+              <span id="val-language" class="text-right font-medium">N/D</span>
+            </div>
+            <div class="flex justify-between gap-4 pb-2.5 border-b border-slate-100 dark:border-slate-800/80">
+              <span class="text-slate-500 dark:text-slate-400">Idiomas Aceitos</span>
+              <span id="val-languages" class="text-right font-medium">N/D</span>
+            </div>
+            <div class="flex justify-between gap-4 pb-2.5 border-b border-slate-100 dark:border-slate-800/80">
+              <span class="text-slate-500 dark:text-slate-400">Fuso Horário</span>
+              <span id="val-timezone" class="text-right font-medium">N/D</span>
+            </div>
+            <div class="flex justify-between gap-4 pb-2.5 border-b border-slate-100 dark:border-slate-800/80">
+              <span class="text-slate-500 dark:text-slate-400">Cookies Habilitados</span>
+              <span id="val-cookies" class="text-right font-medium">N/D</span>
+            </div>
+            <div class="flex justify-between gap-4">
+              <span class="text-slate-500 dark:text-slate-400">Do Not Track</span>
+              <span id="val-dnt" class="text-right font-medium">N/D</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast de Notificação -->
+  <div id="toast-banner" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-2xl text-sm font-medium shadow-xl border bg-slate-900 text-slate-100 border-slate-700">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toast-message">Ação concluída</span>
+  </div>
+
+  <script>
+    let sysInfo = {
+      os: 'Detectando...',
+      browser: 'Detectando...',
+      platform: 'N/D',
+      userAgent: '',
+      vendor: 'N/D',
+      cores: 'N/D',
+      memory: 'N/D',
+      gpuVendor: 'N/D',
+      gpuRenderer: 'N/D',
+      screenRes: 'N/D',
+      availRes: 'N/D',
+      colorDepth: 'N/D',
+      pixelRatio: 'N/D',
+      orientation: 'N/D',
+      touchSupport: 'N/D',
+      maxTouchPoints: 0,
+      batteryLevel: 'N/D',
+      batteryCharging: null,
+      batteryChargingTime: 'N/D',
+      batteryDischargingTime: 'N/D',
+      online: navigator.onLine,
+      connectionType: 'N/D',
+      effectiveType: 'N/D',
+      downlink: 'N/D',
+      rtt: 'N/D',
+      saveData: false,
+      language: 'N/D',
+      languages: 'N/D',
+      timezone: 'N/D',
+      timezoneOffset: 'N/D',
+      cookiesEnabled: false,
+      doNotTrack: 'N/D',
+      storageQuota: 'N/D',
+      storageUsage: 'N/D',
+      storagePercent: 0
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toast-banner');
+      const label = document.getElementById('toast-message');
+      label.textContent = msg;
+      banner.classList.remove('hidden');
+      banner.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      }, 2600);
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem('device_info_theme');
+      const isDark = saved ? saved === 'dark' : true;
+      document.documentElement.classList.toggle('dark', isDark);
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('device_info_theme', isDark ? 'dark' : 'light');
+      showToast(isDark ? 'Tema escuro ativado' : 'Tema claro ativado');
+    }
+
+    function openDashboardCategory(category = 'all') {
+      collectSystemInfo(true);
+      document.getElementById('splash-screen').classList.add('hidden');
+      document.getElementById('dashboard-screen').classList.remove('hidden');
+      filterCategory(category);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showSplash() {
+      document.getElementById('dashboard-screen').classList.add('hidden');
+      document.getElementById('splash-screen').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function filterCategory(category) {
+      const cards = document.querySelectorAll('.detail-card');
+      const grid = document.getElementById('cards-grid');
+
+      cards.forEach((card) => {
+        if (category === 'all' || card.dataset.category === category) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+
+      if (category === 'all') {
+        grid.classList.add('md:grid-cols-2');
+      } else {
+        grid.classList.remove('md:grid-cols-2');
+      }
+
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        const isActive = btn.dataset.filter === category;
+        if (isActive) {
+          btn.className = 'filter-btn shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer bg-cyan-500 text-slate-950 shadow-sm';
+        } else {
+          btn.className = 'filter-btn shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer bg-white border-slate-200 text-slate-600 hover:bg-slate-50 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800';
+        }
+      });
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().then(() => {
+          setTimeout(() => collectSystemInfo(false), 200);
+        }).catch(() => {
+          showToast('Tela cheia bloqueada pelo navegador');
+        });
+      } else {
+        document.exitFullscreen?.().then(() => {
+          setTimeout(() => collectSystemInfo(false), 200);
+        });
+      }
+    }
+
+    async function testPingLatency(btn) {
+      const label = btn.querySelector('span');
+      const original = label.textContent;
+      label.textContent = 'Medindo...';
+      const start = performance.now();
+      try {
+        await fetch(window.location.href, { method: 'HEAD', cache: 'no-store' });
+        const ms = Math.max(1, Math.round(performance.now() - start));
+        showToast(`Latência local medida: ${ms} ms`);
+      } catch {
+        showToast(navigator.onLine ? 'Conexão ativa' : 'Dispositivo offline');
+      } finally {
+        label.textContent = original;
+      }
+    }
+
+    function detectOSAndBrowser(ua) {
+      let os = 'Sistema Desconhecido';
+      if (/Android/i.test(ua)) {
+        const match = ua.match(/Android\s([0-9.]+)/);
+        os = match ? `Android ${match[1]}` : 'Android';
+      } else if (/iPhone|iPad|iPod/i.test(ua)) {
+        const match = ua.match(/OS\s([0-9_]+)/);
+        os = match ? `iOS ${match[1].replace(/_/g, '.')}` : 'iOS';
+      } else if (/Windows NT 10.0/i.test(ua)) {
+        os = 'Windows 10 / 11';
+      } else if (/Windows NT 6.3/i.test(ua)) {
+        os = 'Windows 8.1';
+      } else if (/Windows NT 6.2/i.test(ua)) {
+        os = 'Windows 8';
+      } else if (/Windows NT 6.1/i.test(ua)) {
+        os = 'Windows 7';
+      } else if (/Mac OS X/i.test(ua)) {
+        const match = ua.match(/Mac OS X\s([0-9_]+)/);
+        os = match ? `macOS ${match[1].replace(/_/g, '.')}` : 'macOS';
+      } else if (/Linux/i.test(ua)) {
+        os = 'Linux';
+      } else if (/CrOS/i.test(ua)) {
+        os = 'Chrome OS';
+      }
+
+      let browser = 'Navegador Desconhecido';
+      if (/Edg\//i.test(ua)) {
+        const match = ua.match(/Edg\/([0-9.]+)/);
+        browser = match ? `Microsoft Edge ${match[1]}` : 'Microsoft Edge';
+      } else if (/OPR\//i.test(ua) || /Opera/i.test(ua)) {
+        const match = ua.match(/(?:OPR|Opera)\/([0-9.]+)/);
+        browser = match ? `Opera ${match[1]}` : 'Opera';
+      } else if (/SamsungBrowser/i.test(ua)) {
+        const match = ua.match(/SamsungBrowser\/([0-9.]+)/);
+        browser = match ? `Samsung Internet ${match[1]}` : 'Samsung Internet';
+      } else if (/Chrome\//i.test(ua) && !/Chromium/i.test(ua)) {
+        const match = ua.match(/Chrome\/([0-9.]+)/);
+        browser = match ? `Google Chrome ${match[1]}` : 'Google Chrome';
+      } else if (/Firefox\//i.test(ua)) {
+        const match = ua.match(/Firefox\/([0-9.]+)/);
+        browser = match ? `Mozilla Firefox ${match[1]}` : 'Mozilla Firefox';
+      } else if (/Safari\//i.test(ua) && !/Chrome/i.test(ua)) {
+        const match = ua.match(/Version\/([0-9.]+)/);
+        browser = match ? `Apple Safari ${match[1]}` : 'Apple Safari';
+      }
+
+      return { os, browser };
+    }
+
+    function getWebGLInfo() {
+      try {
+        const canvas = document.createElement('canvas');
+        const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+        if (!gl) return { gpuVendor: 'Indisponível', gpuRenderer: 'WebGL não suportado' };
+        const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
+        if (debugInfo) {
+          return {
+            gpuVendor: gl.getParameter(debugInfo.UNMASKED_VENDOR_WEBGL) || 'N/D',
+            gpuRenderer: gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) || 'N/D'
+          };
+        }
+        return {
+          gpuVendor: gl.getParameter(gl.VENDOR) || 'N/D',
+          gpuRenderer: gl.getParameter(gl.RENDERER) || 'N/D'
+        };
+      } catch {
+        return { gpuVendor: 'Erro na leitura', gpuRenderer: 'Bloqueado pelo navegador' };
+      }
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes || isNaN(bytes)) return 'N/D';
+      const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+      if (bytes === 0) return '0 Bytes';
+      const i = Math.floor(Math.log(bytes) / Math.log(1024));
+      return `${(bytes / Math.pow(1024, i)).toFixed(2)} ${sizes[i]}`;
+    }
+
+    async function collectSystemInfo(animateSpin = false) {
+      const refreshIcon = document.getElementById('refresh-icon');
+      if (animateSpin && refreshIcon) {
+        refreshIcon.classList.add('animate-spin-fast');
+      }
+
+      const ua = navigator.userAgent || '';
+      const { os, browser } = detectOSAndBrowser(ua);
+      const { gpuVendor, gpuRenderer } = getWebGLInfo();
+
+      const cores = navigator.hardwareConcurrency ? `${navigator.hardwareConcurrency} núcleos lógicos` : 'N/D';
+      const memory = navigator.deviceMemory ? `~${navigator.deviceMemory} GB RAM` : 'Não exposto pelo navegador';
+
+      const screenRes = `${window.screen.width} × ${window.screen.height} px`;
+      const availRes = `${window.screen.availWidth} × ${window.screen.availHeight} px`;
+      const colorDepth = `${window.screen.colorDepth}-bit`;
+      const pixelRatio = `${window.devicePixelRatio || 1}x`;
+
+      let orientation = 'N/D';
+      if (window.screen.orientation && window.screen.orientation.type) {
+        const type = window.screen.orientation.type;
+        orientation = type.includes('portrait') ? `Retrato (${type})` : `Paisagem (${type})`;
+      } else {
+        orientation = window.innerHeight >= window.innerWidth ? 'Retrato' : 'Paisagem';
+      }
+
+      const maxTouchPoints = navigator.maxTouchPoints || 0;
+      const hasTouch = 'ontouchstart' in window || maxTouchPoints > 0;
+      const touchSupport = hasTouch ? `Suportado (${maxTouchPoints} pontos)` : 'Não suportado (Mouse/Teclado)';
+
+      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      const connectionType = conn?.type ? conn.type.toUpperCase() : 'Não especificado';
+      const effectiveType = conn?.effectiveType ? conn.effectiveType.toUpperCase() : 'N/D';
+      const downlink = conn?.downlink ? `${conn.downlink} Mbps` : 'N/D';
+      const rtt = conn?.rtt !== undefined ? `${conn.rtt} ms` : 'N/D';
+      const saveData = Boolean(conn?.saveData);
+
+      const language = navigator.language || 'N/D';
+      const languages = navigator.languages ? navigator.languages.join(', ') : language;
+      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'N/D';
+      const offsetMinutes = -new Date().getTimezoneOffset();
+      const offsetHours = offsetMinutes / 60;
+      const timezoneOffset = `UTC${offsetHours >= 0 ? `+${offsetHours}` : offsetHours}`;
+
+      let batteryLevel = 'Não suportado';
+      let batteryCharging = null;
+      let batteryChargingTime = 'N/D';
+      let batteryDischargingTime = 'N/D';
+
+      if ('getBattery' in navigator) {
+        try {
+          const battery = await navigator.getBattery();
+          batteryLevel = `${Math.round(battery.level * 100)}%`;
+          batteryCharging = battery.charging;
+          batteryChargingTime =
+            battery.chargingTime === Infinity
+              ? 'N/A'
+              : `${Math.round(battery.chargingTime / 60)} min`;
+          batteryDischargingTime =
+            battery.dischargingTime === Infinity
+              ? 'Calculando / Conectado'
+              : `${Math.round(battery.dischargingTime / 60)} min`;
+        } catch {
+          batteryLevel = 'Acesso restrito';
+        }
+      }
+
+      let storageQuota = 'N/D';
+      let storageUsage = 'N/D';
+      let storagePercent = 0;
+
+      if (navigator.storage && navigator.storage.estimate) {
+        try {
+          const estimate = await navigator.storage.estimate();
+          if (estimate.quota) {
+            storageQuota = formatBytes(estimate.quota);
+            storageUsage = formatBytes(estimate.usage || 0);
+            storagePercent = Math.min(100, Number((((estimate.usage || 0) / estimate.quota) * 100).toFixed(2)));
+          }
+        } catch {
+          storageQuota = 'Indisponível';
+        }
+      }
+
+      sysInfo = {
+        os,
+        browser,
+        platform: navigator.platform || 'N/D',
+        userAgent: ua,
+        vendor: navigator.vendor || 'N/D',
+        cores,
+        memory,
+        gpuVendor,
+        gpuRenderer,
+        screenRes,
+        availRes,
+        colorDepth,
+        pixelRatio,
+        orientation,
+        touchSupport,
+        maxTouchPoints,
+        batteryLevel,
+        batteryCharging,
+        batteryChargingTime,
+        batteryDischargingTime,
+        online: navigator.onLine,
+        connectionType,
+        effectiveType,
+        downlink,
+        rtt,
+        saveData,
+        language,
+        languages,
+        timezone,
+        timezoneOffset,
+        cookiesEnabled: navigator.cookieEnabled,
+        doNotTrack: navigator.doNotTrack === '1' ? 'Ativado' : 'Desativado / Padrão',
+        storageQuota,
+        storageUsage,
+        storagePercent
+      };
+
+      renderDashboard();
+
+      if (animateSpin && refreshIcon) {
+        setTimeout(() => refreshIcon.classList.remove('animate-spin-fast'), 350);
+      }
+    }
+
+    function renderDashboard() {
+      const now = new Date().toLocaleTimeString('pt-BR');
+      document.getElementById('header-subtitle').textContent = `Atualizado às ${now} • ${sysInfo.os}`;
+
+      document.getElementById('kpi-os').textContent = sysInfo.os;
+      document.getElementById('kpi-browser').textContent = sysInfo.browser;
+      document.getElementById('kpi-cores').textContent = sysInfo.cores;
+      document.getElementById('kpi-memory').textContent = sysInfo.memory;
+      document.getElementById('kpi-battery-level').textContent = sysInfo.batteryLevel;
+
+      const batChargingIcon = document.getElementById('kpi-bat-icon-charging');
+      const batNormalIcon = document.getElementById('kpi-bat-icon-normal');
+      const batStatusEl = document.getElementById('kpi-battery-status');
+
+      if (sysInfo.batteryCharging) {
+        batChargingIcon.classList.remove('hidden');
+        batNormalIcon.classList.add('hidden');
+        batStatusEl.textContent = 'Carregando na tomada';
+      } else {
+        batChargingIcon.classList.add('hidden');
+        batNormalIcon.classList.remove('hidden');
+        batStatusEl.textContent = sysInfo.batteryCharging === null ? 'API restrita' : 'Em uso na bateria';
+      }
+
+      const netOnIcon = document.getElementById('kpi-net-icon-on');
+      const netOffIcon = document.getElementById('kpi-net-icon-off');
+      document.getElementById('kpi-online').textContent = sysInfo.online ? 'Online' : 'Offline';
+      if (sysInfo.online) {
+        netOnIcon.classList.remove('hidden');
+        netOffIcon.classList.add('hidden');
+      } else {
+        netOnIcon.classList.add('hidden');
+        netOffIcon.classList.remove('hidden');
+      }
+
+      const effBadge = document.getElementById('kpi-effective-badge');
+      if (sysInfo.effectiveType !== 'N/D') {
+        effBadge.textContent = sysInfo.effectiveType;
+        effBadge.classList.remove('hidden');
+      } else {
+        effBadge.classList.add('hidden');
+      }
+      document.getElementById('kpi-net-sub').textContent = `Downlink: ${sysInfo.downlink} • RTT: ${sysInfo.rtt}`;
+
+      document.getElementById('val-os').textContent = sysInfo.os;
+      document.getElementById('val-browser').textContent = sysInfo.browser;
+      document.getElementById('val-platform').textContent = sysInfo.platform;
+      document.getElementById('val-vendor').textContent = sysInfo.vendor;
+      document.getElementById('val-ua').textContent = sysInfo.userAgent;
+
+      document.getElementById('val-cores').textContent = sysInfo.cores;
+      document.getElementById('val-memory').textContent = sysInfo.memory;
+      document.getElementById('val-gpu-vendor').textContent = sysInfo.gpuVendor;
+      document.getElementById('val-gpu-renderer').textContent = sysInfo.gpuRenderer;
+
+      document.getElementById('val-screen-res').textContent = sysInfo.screenRes;
+      document.getElementById('val-avail-res').textContent = sysInfo.availRes;
+      document.getElementById('val-dpr').textContent = sysInfo.pixelRatio;
+      document.getElementById('val-color-depth').textContent = sysInfo.colorDepth;
+      document.getElementById('val-orientation').textContent = sysInfo.orientation;
+      document.getElementById('val-touch').textContent = sysInfo.touchSupport;
+
+      document.getElementById('val-bat-level').textContent = sysInfo.batteryLevel;
+      document.getElementById('val-bat-charging').textContent =
+        sysInfo.batteryCharging === null
+          ? 'Não disponível'
+          : sysInfo.batteryCharging
+          ? 'Carregando'
+          : 'Descarregando';
+      document.getElementById('val-conn-type').textContent = sysInfo.connectionType;
+      document.getElementById('val-conn-speed').textContent = `${sysInfo.downlink} (${sysInfo.rtt})`;
+      document.getElementById('val-save-data').textContent = sysInfo.saveData ? 'Ativada' : 'Desativada';
+
+      document.getElementById('val-storage-quota').textContent = sysInfo.storageQuota;
+      document.getElementById('val-storage-usage').textContent = sysInfo.storageUsage;
+      document.getElementById('val-storage-percent').textContent = `${sysInfo.storagePercent}%`;
+      document.getElementById('val-storage-bar').style.width = `${Math.max(sysInfo.storagePercent, 2)}%`;
+
+      document.getElementById('val-language').textContent = sysInfo.language;
+      document.getElementById('val-languages').textContent = sysInfo.languages;
+      document.getElementById('val-timezone').textContent = `${sysInfo.timezone} (${sysInfo.timezoneOffset})`;
+      document.getElementById('val-cookies').textContent = sysInfo.cookiesEnabled ? 'Sim' : 'Não';
+      document.getElementById('val-dnt').textContent = sysInfo.doNotTrack;
+    }
+
+    function getSectionText(section) {
+      switch (section) {
+        case 'sistema':
+          return `[SISTEMA E NAVEGADOR]\nSO: ${sysInfo.os}\nNavegador: ${sysInfo.browser}\nPlataforma: ${sysInfo.platform}\nVendor: ${sysInfo.vendor}\nUser-Agent: ${sysInfo.userAgent}`;
+        case 'hardware':
+          return `[HARDWARE E GPU]\nCPU: ${sysInfo.cores}\nRAM: ${sysInfo.memory}\nFabricante GPU: ${sysInfo.gpuVendor}\nRenderizador GPU: ${sysInfo.gpuRenderer}`;
+        case 'display':
+          return `[TELA E INTERAÇÃO]\nResolução: ${sysInfo.screenRes}\nÁrea Útil: ${sysInfo.availRes}\nDPR: ${sysInfo.pixelRatio}\nCor: ${sysInfo.colorDepth}\nOrientação: ${sysInfo.orientation}\nTouch: ${sysInfo.touchSupport}`;
+        case 'energia-rede':
+          return `[ENERGIA E REDE]\nBateria: ${sysInfo.batteryLevel}\nConexão: ${sysInfo.online ? 'Online' : 'Offline'} (${sysInfo.connectionType} / ${sysInfo.effectiveType})\nVelocidade: ${sysInfo.downlink} • RTT: ${sysInfo.rtt}`;
+        case 'armazenamento':
+          return `[ARMAZENAMENTO WEB]\nCota: ${sysInfo.storageQuota}\nUtilizado: ${sysInfo.storageUsage} (${sysInfo.storagePercent}%)`;
+        case 'regiao':
+          return `[REGIÃO E PRIVACIDADE]\nIdioma: ${sysInfo.language}\nIdiomas: ${sysInfo.languages}\nFuso: ${sysInfo.timezone} (${sysInfo.timezoneOffset})\nCookies: ${sysInfo.cookiesEnabled ? 'Sim' : 'Não'}\nDNT: ${sysInfo.doNotTrack}`;
+        default:
+          return buildReportText();
+      }
+    }
+
+    async function writeClipboard(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      }
+    }
+
+    async function copySection(section, btn) {
+      await writeClipboard(getSectionText(section));
+      const label = btn.querySelector('span');
+      const orig = label.textContent;
+      label.textContent = 'Copiado!';
+      showToast('Dados da seção copiados');
+      setTimeout(() => { label.textContent = orig; }, 1800);
+    }
+
+    async function copyTextValue(text, btn) {
+      await writeClipboard(text);
+      const orig = btn.textContent;
+      btn.textContent = 'Copiado!';
+      showToast('Texto copiado para a área de transferência');
+      setTimeout(() => { btn.textContent = orig; }, 1800);
+    }
+
+    function buildReportText() {
+      return [
+        '====================================================',
+        'RELATÓRIO DE DIAGNÓSTICO - INFORMAÇÕES DO DISPOSITIVO',
+        `Gerado em: ${new Date().toLocaleString('pt-BR')}`,
+        '====================================================',
+        '',
+        '[1] SISTEMA OPERACIONAL E NAVEGADOR',
+        `Sistema Operacional: ${sysInfo.os}`,
+        `Navegador: ${sysInfo.browser}`,
+        `Plataforma: ${sysInfo.platform}`,
+        `Vendor: ${sysInfo.vendor}`,
+        `User-Agent: ${sysInfo.userAgent}`,
+        '',
+        '[2] HARDWARE E GRÁFICOS',
+        `Processador (CPU): ${sysInfo.cores}`,
+        `Memória RAM Estimada: ${sysInfo.memory}`,
+        `Fabricante GPU: ${sysInfo.gpuVendor}`,
+        `Renderizador GPU (WebGL): ${sysInfo.gpuRenderer}`,
+        '',
+        '[3] TELA E INTERAÇÃO',
+        `Resolução Total: ${sysInfo.screenRes}`,
+        `Área Disponível: ${sysInfo.availRes}`,
+        `Densidade de Pixels (DPR): ${sysInfo.pixelRatio}`,
+        `Profundidade de Cor: ${sysInfo.colorDepth}`,
+        `Orientação: ${sysInfo.orientation}`,
+        `Tela Sensível ao Toque: ${sysInfo.touchSupport}`,
+        '',
+        '[4] ENERGIA E BATERIA',
+        `Nível da Bateria: ${sysInfo.batteryLevel}`,
+        `Status de Energia: ${
+          sysInfo.batteryCharging === null
+            ? 'Indisponível'
+            : sysInfo.batteryCharging
+            ? 'Conectado à energia (Carregando)'
+            : 'Desconectado (Usando bateria)'
+        }`,
+        `Tempo para Carga Completa: ${sysInfo.batteryChargingTime}`,
+        `Tempo Restante Estimado: ${sysInfo.batteryDischargingTime}`,
+        '',
+        '[5] REDE E CONECTIVIDADE',
+        `Status da Conexão: ${sysInfo.online ? 'Online' : 'Offline'}`,
+        `Tipo de Rede: ${sysInfo.connectionType}`,
+        `Perfil Efetivo: ${sysInfo.effectiveType}`,
+        `Velocidade Estimada (Downlink): ${sysInfo.downlink}`,
+        `Latência (RTT): ${sysInfo.rtt}`,
+        `Economia de Dados: ${sysInfo.saveData ? 'Ativa' : 'Inativa'}`,
+        '',
+        '[6] REGIÃO, PRIVACIDADE E ARMAZENAMENTO WEB',
+        `Idioma Principal: ${sysInfo.language}`,
+        `Idiomas Configurados: ${sysInfo.languages}`,
+        `Fuso Horário: ${sysInfo.timezone} (${sysInfo.timezoneOffset})`,
+        `Cookies Habilitados: ${sysInfo.cookiesEnabled ? 'Sim' : 'Não'}`,
+        `Do Not Track: ${sysInfo.doNotTrack}`,
+        `Cota de Armazenamento Web: ${sysInfo.storageQuota}`,
+        `Armazenamento Utilizado: ${sysInfo.storageUsage} (${sysInfo.storagePercent}%)`,
+        '===================================================='
+      ].join('\n');
+    }
+
+    async function handleCopyReport() {
+      await writeClipboard(buildReportText());
+
+      const copyIcon = document.getElementById('copy-icon');
+      const checkIcon = document.getElementById('check-icon');
+      const copyLabel = document.getElementById('copy-label');
+
+      copyIcon.classList.add('hidden');
+      checkIcon.classList.remove('hidden');
+      copyLabel.textContent = 'Copiado';
+      copyLabel.classList.add('text-emerald-400');
+      showToast('Relatório completo copiado');
+
+      setTimeout(() => {
+        copyIcon.classList.remove('hidden');
+        checkIcon.classList.add('hidden');
+        copyLabel.textContent = 'Copiar';
+        copyLabel.classList.remove('text-emerald-400');
+      }, 2500);
+    }
+
+    function handleExportTxt() {
+      const content = buildReportText();
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      const dateStamp = new Date().toISOString().slice(0, 10);
+      link.href = url;
+      link.download = `diagnostico-dispositivo-${dateStamp}.txt`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('Arquivo .TXT exportado');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      lucide.createIcons();
+      collectSystemInfo(false);
+
+      window.addEventListener('online', () => collectSystemInfo(false));
+      window.addEventListener('offline', () => collectSystemInfo(false));
+      window.addEventListener('resize', () => collectSystemInfo(false));
+
+      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (conn && conn.addEventListener) {
+        conn.addEventListener('change', () => collectSystemInfo(false));
+      }
+
+      if ('getBattery' in navigator) {
+        navigator.getBattery().then((bat) => {
+          bat.addEventListener('levelchange', () => collectSystemInfo(false));
+          bat.addEventListener('chargingchange', () => collectSystemInfo(false));
+        }).catch(() => {});
+      }
+    });
+  </script>
+</body>
+</html>
