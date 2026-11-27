@@ -18,7 +18,6 @@
     .animate-spin-fast {
       animation: spin 0.6s linear infinite;
     }
-    /* Ocultar barra de rolagem horizontal nos filtros mantendo funcionalidade */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -28,7 +27,7 @@
     }
   </style>
 </head>
-<body class="min-h-screen bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 selection:bg-cyan-500/30 selection:text-cyan-200">
+<body class="min-h-screen pb-20 bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 selection:bg-cyan-500/30 selection:text-cyan-200">
 
   <!-- TELA INICIAL (SPLASH / CAPA COM BOTÕES CLICÁVEIS) -->
   <div id="splash-screen" class="min-h-screen flex flex-col justify-between">
@@ -62,7 +61,7 @@
         </h1>
 
         <p class="text-base sm:text-lg max-w-xl mx-auto mb-8 leading-relaxed text-slate-500 dark:text-slate-400">
-          Selecione uma categoria abaixo para ir direto ao módulo desejado ou inicie o painel completo de telemetria em tempo real.
+          Os dados de diagnóstico de hardware e sistema são processados 100% localmente no seu dispositivo. Selecione uma categoria abaixo ou inicie o painel completo.
         </p>
 
         <!-- Botões Clicáveis de Acesso Direto por Módulo -->
@@ -168,8 +167,18 @@
       </div>
     </main>
 
-    <footer class="text-center py-5 text-xs text-slate-500 dark:text-slate-400">
-      Execução 100% client-side • Telemetria nativa do navegador
+    <footer class="text-center py-5 text-xs text-slate-500 dark:text-slate-400 space-y-1">
+      <div>Telemetria local via Web APIs • Anúncios gerenciados via Google AdMob</div>
+      <div>
+        <a
+          href="https://teobaldotech.github.io/privacy-policy.html"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-cyan-500 dark:text-cyan-400 hover:underline font-medium"
+        >
+          Política de Privacidade
+        </a>
+      </div>
     </footer>
   </div>
 
@@ -629,9 +638,20 @@
               <span class="text-slate-500 dark:text-slate-400">Cookies Habilitados</span>
               <span id="val-cookies" class="text-right font-medium">N/D</span>
             </div>
-            <div class="flex justify-between gap-4">
+            <div class="flex justify-between gap-4 pb-2.5 border-b border-slate-100 dark:border-slate-800/80">
               <span class="text-slate-500 dark:text-slate-400">Do Not Track</span>
               <span id="val-dnt" class="text-right font-medium">N/D</span>
+            </div>
+            <div class="flex justify-between gap-4 pt-1">
+              <span class="text-slate-500 dark:text-slate-400">Documentação Legal</span>
+              <a
+                href="https://teobaldotech.github.io/privacy-policy.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-right font-medium text-cyan-500 dark:text-cyan-400 hover:underline"
+              >
+                Política de Privacidade
+              </a>
             </div>
           </div>
         </div>
@@ -640,7 +660,7 @@
   </div>
 
   <!-- Toast de Notificação -->
-  <div id="toast-banner" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-2xl text-sm font-medium shadow-xl border bg-slate-900 text-slate-100 border-slate-700">
+  <div id="toast-banner" class="fixed bottom-20 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-2xl text-sm font-medium shadow-xl border bg-slate-900 text-slate-100 border-slate-700">
     <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
     <span id="toast-message">Ação concluída</span>
   </div>
@@ -684,6 +704,26 @@
       storagePercent: 0
     };
 
+    // Ponte de integração Capacitor + @capacitor-community/admob
+    window.DispositivoTechBridge = {
+      diagnosticoCount: 0,
+      exportCount: 0,
+
+      onIniciarDiagnostico() {
+        this.diagnosticoCount += 1;
+        if (this.diagnosticoCount % 3 === 0 && window.Capacitor?.Plugins?.AdMob) {
+          window.Capacitor.Plugins.AdMob.showInterstitial().catch(() => {});
+        }
+      },
+
+      onExportarRelatorio() {
+        this.exportCount += 1;
+        if (window.Capacitor?.Plugins?.AdMob) {
+          window.Capacitor.Plugins.AdMob.showInterstitial().catch(() => {});
+        }
+      }
+    };
+
     let toastTimer = null;
     function showToast(msg) {
       const banner = document.getElementById('toast-banner');
@@ -716,6 +756,7 @@
       document.getElementById('dashboard-screen').classList.remove('hidden');
       filterCategory(category);
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.DispositivoTechBridge?.onIniciarDiagnostico();
     }
 
     function showSplash() {
@@ -1217,6 +1258,7 @@
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
       showToast('Arquivo .TXT exportado');
+      window.DispositivoTechBridge?.onExportarRelatorio();
     }
 
     document.addEventListener('DOMContentLoaded', () => {
